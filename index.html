@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexa Finance - Premium Intelligent Ledger</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        /* Desain Variabel Tema Gelap & Terang Modern */
+        :root {
+            --bg-gradient-start: #f8fafc;
+            --bg-gradient-end: #e2e8f0;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+            --shadow-color: rgba(15, 23, 42, 0.08);
+            --accent-blue: #2563eb;
+        }
+
+        html.dark {
+            --bg-gradient-start: #020617;
+            --bg-gradient-end: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+            --accent-blue: #3b82f6;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-main);
+            transition: background 0.4s ease, color 0.3s ease;
+            min-height: 100vh;
+        }
+
+        /* Struktur Layout Fleksibel Anti-Menumpuk */
+        .app-container {
+            width: 100%;
+            max-width: 28rem;
+            margin-left: auto;
+            margin-right: auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .nexa-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px -5px var(--shadow-color);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Engine Animasi Fluid */
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; filter: blur(2px); }
+            to { transform: scale(1); opacity: 1; filter: blur(0); }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes slideLeft {
+            from { transform: translateX(30px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+            50% { box-shadow: 0 0 15px 4px rgba(37, 99, 235, 0.2); }
+        }
+
+        .animate-scale-in {
+            animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .animate-slide-up {
+            animation: slideUp 0.35s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+        .animate-slide-left {
+            animation: slideLeft 0.25s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+
+        .btn-interactive {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-interactive:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 6px 15px var(--shadow-color);
+            filter: brightness(1.05);
+        }
+        .btn-interactive:active {
+            transform: translateY(1px) scale(0.99);
+        }
+
+        .nexa-popup-overlay {
+            background-color: rgba(2, 6, 23, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        input, select, textarea {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            transition: all 0.25s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Tombol Melayang CS CS */
+        .cs-floating-btn {
+            position: fixed;
+            bottom: 1.5rem;
+            right: calc(50% - 13.5rem + 1.5rem);
+            z-index: 40;
+        }
+        @media (max-width: 28rem) {
+            .cs-floating-btn {
+                right: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="no-scrollbar">
+
+    <div id="nexa-global-loader" class="hidden fixed inset-0 z-999 flex flex-col items-center justify-center bg-slate-950/60 backdrop-blur-sm transition-all duration-300">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl flex flex-col items-center gap-4 max-w-xs text-center border border-slate-200 dark:border-slate-800 animate-scale-in">
+            <div class="relative w-12 h-12">
+                <div class="absolute inset-0 rounded-full border-4 border-slate-200 dark:border-slate-800"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-blue-600 border-t-transparent animate-spin"></div>
+            </div>
+            <div>
+                <p class="text-xs font-black tracking-tight text-slate-900 dark:text-slate-100 uppercase">Menghubungkan Server</p>
+                <p class="text-[10px] text-slate-400 mt-1 font-medium leading-relaxed">Sinkronisasi enkripsi cloud data real-time sedang diproses...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container p-4">
+        <section id="page-intro" class="w-full flex-1 flex flex-col justify-center items-center text-center py-8 animate-slide-up">
+            <div class="w-32 h-32 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-3xl flex items-center justify-center shadow-2xl mb-10 transform hover:rotate-6 transition-transform duration-300 pulse-glow flex-shrink-0">
+                <i class="fas fa-wallet text-white text-5xl"></i>
+            </div>
+            <h1 class="text-3xl font-black mb-3 tracking-tight bg-gradient-to-r from-blue-600 to-purple-500 bg-clip-text text-transparent dark:from-blue-400 dark:to-purple-400">Nexa Finance</h1>
+            <p class="text-muted mb-10 px-6 text-xs sm:text-sm leading-relaxed">Sistem pencatatan pembukuan digital cerdas dengan analisis real-time, fleksibel, dan profesional.</p>
+            <button onclick="showPage('page-auth')" class="btn-interactive w-full bg-blue-600 text-white py-3.5 rounded-2xl font-bold text-sm shadow-lg shadow-blue-500/30 cursor-pointer">
+                Mulai Sekarang <i class="fas fa-chevron-right ml-2 text-[10px]"></i>
+            </button>
+        </section>
+
+        <section id="page-auth" class="w-full flex-1 flex flex-col justify-center hidden animate-scale-in py-4">
+            <div class="nexa-card rounded-3xl p-6 sm:p-8 w-full relative">
+                <div class="flex bg-gray-100 dark:bg-slate-800 rounded-2xl p-1.5 mb-8 border border-border-color/40">
+                    <button onclick="toggleAuthTab('login')" id="tab-login-btn" class="flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 bg-white dark:bg-slate-700 shadow-md text-blue-600 dark:text-blue-400 cursor-pointer">
+                        <i class="fas fa-sign-in-alt mr-1.5"></i>Login
+                    </button>
+                    <button onclick="toggleAuthTab('register')" id="tab-register-btn" class="flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 text-gray-500 hover:text-main cursor-pointer">
+                        <i class="fas fa-user-plus mr-1.5"></i>Daftar
+                    </button>
+                </div>
+
+                <div id="form-login" class="space-y-6">
+                    <div class="space-y-1">
+                        <h2 class="text-xl font-black tracking-tight">Akses Masuk</h2>
+                        <p class="text-[11px] text-muted">Bisa input No. WA (08xx / 62xx) atau ketik ID Unik 6 angka Anda.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-bold uppercase tracking-wider opacity-75 flex items-center gap-1.5">
+                            <i class="fas fa-shield-alt text-blue-500"></i> No. WhatsApp / ID Unik Klien
+                        </label>
+                        <input type="text" id="login-credential" placeholder="Contoh: 08123456xx atau 102938" class="w-full p-3.5 rounded-xl font-semibold tracking-wide text-xs sm:text-sm">
+                    </div>
+                    <button onclick="handleLogin()" class="btn-interactive w-full bg-blue-600 text-white py-3.5 rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-blue-500/20 cursor-pointer">
+                        Masuk Dashboard <i class="fas fa-arrow-right ml-1.5"></i>
+                    </button>
+                </div>
+
+                <div id="form-register" class="hidden space-y-6 animate-slide-left">
+                    <div class="space-y-1">
+                        <h2 class="text-xl font-black tracking-tight">Buat Akun</h2>
+                        <p class="text-[11px] text-muted">Lengkapi data berikut. Input No. WA bebas diawali 08xx atau 62xx.</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="space-y-1.5">
+                            <label class="text-[10px] font-bold uppercase tracking-wider opacity-75"><i class="fas fa-user text-blue-500 mr-1"></i> Nama Lengkap</label>
+                            <input type="text" id="reg-name" placeholder="Nama lengkap Anda" class="w-full p-3 rounded-xl text-xs sm:text-sm font-medium">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[10px] font-bold uppercase tracking-wider opacity-75"><i class="fab fa-whatsapp text-green-500 mr-1"></i> No. WhatsApp Aktif</label>
+                            <input type="text" id="reg-wa" placeholder="Contoh: 081234567xxx atau 62812xxx" class="w-full p-3.5 rounded-xl font-semibold text-xs sm:text-sm">
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border border-blue-200 dark:border-blue-900/60 rounded-2xl">
+                        <p class="text-[9px] text-blue-600 dark:text-blue-400 font-bold mb-1 uppercase tracking-widest">ID Unik Anda (Otomatis Dibuat)</p>
+                        <div class="flex justify-between items-center">
+                            <span id="display-unique-id" class="text-xl font-mono font-black tracking-widest text-blue-700 dark:text-blue-300">------</span>
+                            <button onclick="generateNewID()" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-border-color flex items-center justify-center text-blue-600 dark:text-blue-400 hover:rotate-180 transition-transform duration-500 shadow-sm cursor-pointer">
+                                <i class="fas fa-sync-alt text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button onclick="handleRegister()" class="btn-interactive w-full bg-green-600 text-white py-3.5 rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-green-500/20 cursor-pointer">
+                        Ajukan Registrasi Akun <i class="fas fa-paper-plane ml-1.5"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div id="modal-otp-verify" class="hidden fixed inset-0 z-50 nexa-popup-overlay flex items-center justify-center p-5">
+            <div class="nexa-card w-full max-w-sm rounded-3xl p-6 relative animate-scale-in text-center">
+                <button id="btn-close-otp-modal" onclick="closeModal('modal-otp-verify')" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors cursor-pointer">
+                    <i class="fas fa-times-circle text-xl"></i>
+                </button>
+                <div class="w-14 h-14 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">
+                    <i class="fas fa-comment-sms"></i>
+                </div>
+                <h3 class="text-lg font-black tracking-tight mb-1">Verifikasi Kode Akun</h3>
+                <p class="text-xs text-muted mb-4 leading-relaxed">Silakan masukkan 6 digit kode verifikasi resmi yang dikirimkan otomatis via WhatsApp Anda.</p>
+                
+                <div class="space-y-4 mb-5">
+                    <input type="hidden" id="hidden-verify-uid">
+                    <input type="text" id="input-otp-code" maxlength="6" placeholder="******" class="w-full p-3.5 rounded-2xl font-mono text-2xl font-black text-center tracking-[0.5em] uppercase border border-border-color">
+                    
+                    <div class="p-3 bg-gray-50 dark:bg-slate-900/80 rounded-2xl border border-border-color/60 text-left flex justify-between items-center">
+                        <div>
+                            <label class="text-[10px] font-bold uppercase tracking-wider opacity-75 block"><i class="fab fa-whatsapp text-green-500"></i> No. WA Saat ini:</label>
+                            <span id="otp-current-wa-display" class="text-xs font-mono font-bold text-main">---------</span>
+                        </div>
+                        <button onclick="openModal('modal-change-wa-popup')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold btn-interactive cursor-pointer flex items-center gap-1">
+                            <i class="fas fa-edit"></i> <span class="text-[10px]">Ubah No</span>
+                        </button>
+                    </div>
+
+                    <div id="otp-timer-container" class="text-xs bg-blue-50 dark:bg-slate-900/60 text-blue-600 dark:text-blue-400 p-3 rounded-xl flex flex-col items-center justify-center gap-1 font-semibold">
+                        <div id="otp-countdown-text-wrapper" class="flex items-center gap-1.5">
+                            <i class="fas fa-stopwatch animate-pulse"></i> Sisa waktu verifikasi: <span id="otp-live-countdown" class="font-bold font-mono text-sm">05:00</span>
+                        </div>
+                        <button id="btn-resend-otp" onclick="requestResendOtpCode()" class="hidden btn-interactive mt-1 bg-blue-600 text-white px-4 py-2 rounded-xl font-bold text-[11px] shadow-sm cursor-pointer">
+                            <i class="fas fa-rotate-right mr-1"></i> Kirim Permintaan Ulang Kode
+                        </button>
+                    </div>
+                </div>
+                
+                <button onclick="validateOtpCode()" class="btn-interactive w-full bg-blue-600 text-white py-3 rounded-xl font-bold text-xs shadow-md cursor-pointer">
+                    Verifikasi &amp; Buka Dashboard <i class="fas fa-unlock-alt ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="modal-change-wa-popup" class="hidden fixed inset-0 z-50 nexa-popup-overlay flex items-center justify-center p-5">
+            <div class="nexa-card w-full max-xs rounded-3xl p-5 relative animate-scale-in text-center">
+                <button onclick="closeModal('modal-change-wa-popup')" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors cursor-pointer">
+                    <i class="fas fa-times-circle text-lg"></i>
+                </button>
+                <div class="w-12 h-12 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full flex items-center justify-center mx-auto mb-3 text-lg">
+                    <i class="fas fa-phone-alt"></i>
+                </div>
+                <h3 class="text-sm font-black tracking-tight mb-1">Perbarui Nomor WhatsApp</h3>
+                <p class="text-[11px] text-muted mb-4 leading-relaxed">Masukkan nomor tujuan baru untuk menerima tautan pengiriman draf teks kode autentikasi.</p>
+                
+                <div class="space-y-3 text-left mb-4">
+                    <label class="text-[10px] font-bold uppercase tracking-wider opacity-75">Nomor WhatsApp Baru</label>
+                    <input type="text" id="otp-change-wa-input" placeholder="Contoh: 08123456xxx" class="w-full p-3 rounded-xl text-xs font-semibold tracking-wide">
+                </div>
+                
+                <div class="flex gap-2">
+                    <button onclick="closeModal('modal-change-wa-popup')" class="flex-1 bg-gray-100 dark:bg-slate-800 text-main font-bold py-2 rounded-xl text-xs btn-interactive cursor-pointer">Batal</button>
+                    <button onclick="updateWhatsAppOnVerification()" class="flex-1 bg-amber-600 text-white font-bold py-2 rounded-xl text-xs btn-interactive cursor-pointer">
+                        <i class="fas fa-save mr-1"></i> Simpan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="floating-cs-auth" class="cs-floating-btn animate-scale-in">
+            <button onclick="openReportProblemModal('Guest/Unauthenticated')" class="w-12 h-12 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-lg text-lg btn-interactive pulse-glow cursor-pointer" title="Laporkan Masalah / Butuh Bantuan">
+                <i class="fas fa-headset"></i>
+            </button>
+        </div>
+        <section id="page-dashboard" class="w-full flex-1 flex flex-col hidden py-2 animate-scale-in">
+            
+            <div class="flex justify-between items-start mb-5 pt-2 flex-shrink-0">
+                <div>
+                    <h1 id="dash-user-name" class="text-lg font-black tracking-tight leading-tight">Halo, Pengguna</h1>
+                    
+                    <div class="flex items-center gap-1.5 mt-1 bg-gray-100 dark:bg-slate-800 border border-border-color/40 px-2.5 py-1 rounded-xl w-fit">
+                        <span class="text-[10px] text-muted font-bold font-mono tracking-wider">ID: <span id="dash-user-id-text" class="text-blue-600 dark:text-blue-400 font-black">------</span></span>
+                        <button onclick="copyUserIdToClipboard()" class="text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer text-[10px]" title="Salin ID Klien">
+                            <i id="copy-id-icon" class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleTheme()" class="w-9 h-9 rounded-xl nexa-card flex items-center justify-center text-yellow-500 dark:text-blue-400 btn-interactive cursor-pointer text-sm">
+                        <i id="theme-icon" class="fas fa-sun"></i>
+                    </button>
+                    <button onclick="openModal('modal-logout-confirm')" class="w-9 h-9 rounded-xl nexa-card flex items-center justify-center text-red-500 btn-interactive cursor-pointer text-sm">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="subscription-banner" class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-3xl p-5 shadow-xl mb-5 relative overflow-hidden flex-shrink-0">
+                <div class="absolute -right-6 -bottom-6 text-white/10 text-9xl font-black select-none pointer-events-none">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="text-[9px] text-white/70 font-bold uppercase tracking-wider">Status Lisensi</p>
+                        <span id="sub-status-label" class="inline-block bg-white/20 px-2.5 py-0.5 rounded-full text-[9px] font-bold mt-1">Sinkronisasi...</span>
+                    </div>
+                    <div id="sub-countdown-container" class="text-right hidden">
+                        <p class="text-[9px] text-yellow-300 font-bold uppercase tracking-wider"><i class="fas fa-hourglass-half mr-1 animate-pulse"></i> Sisa Waktu</p>
+                        <p id="sub-countdown-text" class="text-sm font-black text-yellow-300">0 Hari</p>
+                    </div>
+                </div>
+                <hr class="border-white/10 my-3">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-[11px] text-white/70">Total Saldo Bersih</p>
+                        <h2 id="dash-total-balance" class="text-xl font-black tracking-wide">Rp 0</h2>
+                    </div>
+                    <button onclick="openModal('modal-subscribe')" class="btn-interactive bg-white text-blue-600 px-3.5 py-2 rounded-xl font-bold text-[11px] shadow-sm cursor-pointer">
+                        <i class="fas fa-plus-circle mr-1"></i> Perpanjang
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5 mb-5 flex-shrink-0">
+                <button onclick="openModal('modal-expense')" class="nexa-card p-4 rounded-2xl flex flex-col items-center justify-center text-center btn-interactive cursor-pointer">
+                    <div class="w-10 h-10 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-xl flex items-center justify-center text-base mb-2.5 shadow-inner">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <span class="font-bold text-[11px] tracking-wide">Tambah Kredit (Keluar)</span>
+                </button>
+
+                <button onclick="openModal('modal-income')" class="nexa-card p-4 rounded-2xl flex flex-col items-center justify-center text-center btn-interactive cursor-pointer">
+                    <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-xl flex items-center justify-center text-base mb-2.5 shadow-inner">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <span class="font-bold text-[11px] tracking-wide">Tambah Debit (Masuk)</span>
+                </button>
+
+                <button onclick="openModal('modal-analysis')" class="nexa-card p-4 rounded-2xl flex flex-col items-center justify-center text-center btn-interactive cursor-pointer">
+                    <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-xl flex items-center justify-center text-base mb-2.5 shadow-inner">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <span class="font-bold text-[11px] tracking-wide">Analisis Grafik</span>
+                </button>
+
+                <button onclick="openModal('modal-export')" class="nexa-card p-4 rounded-2xl flex flex-col items-center justify-center text-center btn-interactive cursor-pointer">
+                    <div class="w-10 h-10 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-xl flex items-center justify-center text-base mb-2.5 shadow-inner">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <span class="font-bold text-[11px] tracking-wide">Export Data</span>
+                </button>
+            </div>
+
+            <div class="nexa-card rounded-3xl p-4 flex-1 min-h-0 flex flex-col mb-2">
+                <h3 class="font-bold text-[11px] uppercase tracking-wider mb-3 flex items-center gap-2 flex-shrink-0"><i class="fas fa-history text-blue-500"></i> Riwayat Transaksi Terakhir</h3>
+                <div id="recent-transactions-list" class="space-y-2.5 overflow-y-auto pr-1 text-xs text-muted text-center flex-1 no-scrollbar">
+                    Belum ada rekaman catatan keuangan.
+                </div>
+            </div>
+        </section>
+
+        <div id="floating-cs-dashboard" class="cs-floating-btn hidden animate-scale-in">
+            <button onclick="openReportProblemModal(null)" class="w-12 h-12 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-lg text-lg btn-interactive pulse-glow cursor-pointer" title="Laporkan Masalah / Hubungi CS">
+                <i class="fas fa-headset"></i>
+            </button>
+        </div>
+
+        <div id="modal-subscribe" class="hidden fixed inset-0 z-50 nexa-popup-overlay flex items-center justify-center p-5">
+            <div class="nexa-card w-full max-w-sm rounded-3xl p-6 relative animate-scale-in">
+                <button id="sub-close-btn" onclick="closeModal('modal-subscribe')" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors hidden cursor-pointer">
+                    <i class="fas fa-times-circle text-xl"></i>
+                </button>
+                <div class="text-center mb-4">
+                    <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full flex items-center justify-center mx-auto mb-2.5 text-lg">
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <h3 class="text-base font-black tracking-tight">Perpanjang Lisensi Premium</h3>
+                    <p class="text-[11px] text-muted mt-0.5">Biaya investasi super murah hanya Rp 500,- per hari.</p>
+                </div>
+
+                <div class="space-y-4 mb-5">
+                    <div class="space-y-1.5">
+                        <label class="text-[10px] font-bold uppercase tracking-wider opacity-75">Durasi Langganan (Hari)</label>
+                        <input type="number" id="sub-days-input" min="1" value="30" oninput="calculateSubPrice(this)" placeholder="Masukkan jumlah hari, contoh: 30" class="w-full p-3 rounded-xl text-xs sm:text-sm font-semibold tracking-wide">
+                    </div>
+                    
+                    <div class="p-3.5 bg-gray-50 dark:bg-slate-900 rounded-2xl border border-border-color/60 flex justify-between items-center text-xs">
+                        <span class="font-bold opacity-85">Kalkulasi Total Pembayaran:</span>
+                        <span id="sub-calculated-price" class="font-black text-purple-600 dark:text-purple-400 text-sm">Rp 15.000</span>
+                    </div>
+
+                    <div class="p-3 bg-purple-50 dark:bg-purple-950/20 border border-purple-200/50 dark:border-purple-900/40 rounded-xl text-[11px] leading-relaxed">
+                        <p class="font-bold text-purple-800 dark:text-purple-400 mb-1"><i class="fas fa-university mr-1"></i> Rekening Pembayaran Resmi:</p>
+                        <p class="font-semibold text-main">Seabank</p>
+                        <p class="font-mono font-black text-xs text-purple-700 dark:text-purple-300 tracking-wide mt-0.5">No. Rek: 901327598977</p>
+                        <p class="text-muted text-[10px] mt-0.5">Atas Nama: Tota Rahman</p>
+                    </div>
+                </div>
+                
+                <button onclick="switchToUploadReceiptModal()" class="btn-interactive w-full bg-purple-600 text-white py-3 rounded-xl font-bold text-xs shadow-md shadow-purple-500/20 cursor-pointer">
+                    Lanjut Unggah Foto Bukti Transfer <i class="fas fa-chevron-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="modal-upload-receipt" class="hidden fixed inset-0 z-50 nexa-popup-overlay flex items-center justify-center p-5">
+            <div class="nexa-card w-full max-w-xs rounded-3xl p-5 relative animate-scale-in text-center">
+                <button onclick="closeModal('modal-upload-receipt'); openModal('modal-subscribe');" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors cursor-pointer">
+                    <i class="fas fa-arrow-left text-base"></i>
+                </button>
+                <h3 class="text-sm font-black tracking-tight mb-1">Unggah Bukti Transaksi</h3>
+                <p class="text-[11px] text-muted mb-4 leading-relaxed">Pilih gambar screenshot berkas mutasi atau foto struk transfer dari galeri HP Anda.</p>
+                
+                <div class="space-y-4 mb-5 text-left">
+                    <div class="w-full border-2 border-dashed border-border-color rounded-2xl p-5 text-center bg-gray-50 dark:bg-slate-900/50 hover:bg-gray-100 dark:hover:bg-slate-900/80 transition-colors relative cursor-pointer">
+                        <input type="file" id="receipt-file-input" accept="image/*" onchange="handleReceiptFileSelection(this)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10">
+                        <div class="relative z-0 flex flex-col items-center">
+                            <i id="receipt-upload-icon" class="fas fa-image text-2xl text-gray-400 mb-1"></i>
+                            <span id="receipt-upload-text" class="text-xs font-bold text-muted">Pilih Foto Galeri</span>
+                        </div>
+                    </div>
+
+                    <div id="receipt-preview-container" class="hidden w-full h-28 border border-border-color rounded-xl overflow-hidden bg-black flex items-center justify-center">
+                        <img id="receipt-preview-img" src="" alt="Preview Bukti" class="w-full h-full object-contain">
+                    </div>
+                </div>
+                
+                <button onclick="submitReceiptToAdmin()" class="btn-interactive w-full bg-green-600 text-white py-3 rounded-xl font-bold text-xs shadow-md cursor-pointer">
+                    Kirim Verifikasi ke Server <i class="fas fa-cloud-upload-alt ml-1"></i>
+                </button>
+            </div>
+        </div>
+        <div id="modal-expense" class="hidden fixed inset-0 z-50 nexa-popup-overlay flex items-center justify-center p-5">
+            <div class="nexa-card w-full max-w-sm rounded-3xl p-6 relative animate-scale-in">
+                <button onclick="closeModal('modal-expense')" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors cursor-pointer">
+                    <i class="fas fa-times-circle text-xl"></i>
+                </button>
+                <h3 class="text-base font-black mb-4 flex items-center gap-2"><i class="fas fa-arrow-up text-red-500"></i> Catat Kredit (Pengeluaran)</h3>
+                <div class="space-y-4">
+                    <div class="space-y-1.5">
+                        <label class="text-[10px] font-bold uppercase tracking-wider opacity-75">Pilihan Kategori</label>
+                        <div class="flex gap-2">
+                            <select id="expense-category" class="flex-1 p-3 rounded-xl text-xs sm:text-sm font-semibold"></select>
+                            <button onclick="manageCategories('expense')" class="bg-gray-100 dark:bg-slate-800 text-main px-3 rounded-xl border border-border-color hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                                <i class="fas fa-cog text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-[10px] font-bold uppercase tracking-wider opacity-75">Nominal Kredit (Rp)</label>
+                        <input type="text" id="expense-amount" onkeyup="formatRupiahInput(this)" placeholder="0" class="w-full p-3.5 rounded-xl font-mono text-base font-black text-red-600 dark:text-red-400">
+                    </div>
+                    <button onclick="saveTransaction('expense')" class="btn-interactive w-full bg-red-600 text-white py-3 rounded-xl font-bold text-xs shadow-md shadow-red-500/10 mt-2 cursor-pointer">
+                        Simpan Catatan Kas Keluar <i class="fas fa-check ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-income" class="hidden fixed inset-0 z-50 nexa-popup-overlay flex items-center justify-center p-5">
+            <div class="nexa-card w-full max-w-sm rounded-3xl p-6 relative animate-scale-in">
+                <button onclick="closeModal('modal-income')" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors cursor-pointer">
+                    <i class="fas fa-times-circle text-xl"></i>
+                </button>
+                <h3 class="text-base font-black mb-4 flex items-center gap-2"><i class="fas fa-arrow-down text-green-500"></i> Catat Debit (Pemasukan)</h3>
+                <div class="space-y-4">
+                    <div class="space-y-1.5">
+                        <label class="text-[10px] font-bold uppercase tracking-wider opacity-75">Pilihan Kategori</label>
+                        <div class="flex gap-2">
+                            <select id="income-category" class="flex-1 p-3 rounded-xl text-xs sm:text-sm font-semibold"></select>
+                            <button onclick="manageCategories('income')" class="bg-gray-100 dark:bg-slate-800 text-main px-3 rounded-xl border border-border-color hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                                <i class="fas fa-cog text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-[10px] font-bold uppercase tracking-wider opacity-75">Nominal Debit (Rp)</label>
+                        <input type="text" id="income-amount" onkeyup="formatRupiahInput(this)" placeholder="0" class="w-full p-3.5 rounded-xl font-mono text-base font-black text-green-600 dark:text-green-400">
+                    </div>
+                    <button onclick="saveTransaction('income')" class="btn-interactive w-full bg-green-600 text-white py-3 rounded-xl font-bold text-xs shadow-md shadow-green-500/10 mt-2 cursor-pointer">
+                        Simpan Catatan Kas Masuk <i class="fas fa-check ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-category-mgr" class="hidden fixed inset-0 z-50 nexa-popup-overlay flex items-center justify-center p-5">
+            <div class="nexa-card w-full max-w-sm rounded-3xl p-5 relative animate-scale-in flex flex-col max-h-[80vh]">
+                <button onclick="closeModal('modal-category-mgr')" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 cursor-pointer">
+                    <i class="fas fa-times-circle text-xl"></i>
+                </button>
+                <h3 id="cat-mgr-title" class="text-sm font-black mb-3">Kelola Pilihan Kategori</h3>
+                
+                <div class="flex gap-2 mb-4 flex-shrink-0">
+                    <input type="text" id="new-cat-name" placeholder="Nama kategori baru" class="flex-1 p-2.5 rounded-xl text-xs font-medium">
+                    <button onclick="addCategoryItem()" class="bg-blue-600 text-white px-4 rounded-xl text-xs font-bold btn-interactive cursor-pointer">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+
+                <div id="cat-list-container" class="space-y-2 overflow-y-auto pr-1 flex-1 text-xs no-scrollbar"></div>
+            </div>
+        </div>
+
+        <div id="modal-analysis" class="hidden fixed inset-0 z-50 nexa-popup-overlay flex items-center justify-center p-4">
+            <div class="nexa-card w-full max-w-sm rounded-3xl p-5 relative animate-scale-in flex flex-col max-h-[85vh]">
+                <button onclick="closeModal('modal-analysis')" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 cursor-pointer">
+                    <i class="fas fa-times-circle text-xl"></i>
+                </button>
+                <h3 class="text-sm font-black mb-3 flex items-center gap-1.5"><i class="fas fa-chart-pie text-purple-500"></i> Laporan Analisis Finansial</h3>
+                
+                <div class="flex bg-gray-100 dark:bg-slate-800 rounded-xl p-1 mb-4 border border-border-color/40 text-[10px] font-bold flex-shrink-0">
+                    <button id="btn-f-hari" onclick="loadAnalysisData('hari')" class="flex-1 py-1 rounded-lg cursor-pointer">Hari</button>
+                    <button id="btn-f-minggu" onclick="loadAnalysisData('minggu')" class="flex-1 py-1 rounded-lg cursor-pointer">Minggu</button>
+                    <button id="btn-f-bulan" onclick="loadAnalysisData('bulan')" class="flex-1 py-1 rounded-lg cursor-pointer">Bulan</button>
+                    <button id="btn-f-tahun" onclick="loadAnalysisData('tahun')" class="flex-1 py-1 rounded-lg cursor-pointer">Tahun</button>
+                </div>
+
+                <div class="h-36 w-full mb-4 flex-shrink-0 bg-gray-50 dark:bg-slate-900/50 rounded-2xl border border-border-color/30 p-2">
+                    <canvas id="nexaLineChart"></canvas>
+                </div>
+
+                <div class="space-y-2 overflow-y-auto flex-1 text-xs no-scrollbar pr-1">
+                    <div class="flex justify-between items-center p-2.5 bg-green-50 dark:bg-green-950/20 rounded-xl border border-green-200/50 dark:border-green-900/40">
+                        <span class="font-bold text-green-700 dark:text-green-400">Total Debit (Masuk)</span>
+                        <span id="analysis-income" class="font-black text-green-600">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between items-center p-2.5 bg-red-50 dark:bg-red-950/20 rounded-xl border border-red-200/50 dark:border-red-900/40">
+                        <span class="font-bold text-red-700 dark:text-red-400">Total Kredit (Keluar)</span>
+                        <span id="analysis-expense" class="font-black text-red-600">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between items-center p-2.5 bg-purple-50 dark:bg-purple-950/20 rounded-xl border border-purple-200/50 dark:border-purple-900/40">
+                        <span class="font-bold text-purple-700 dark:text-purple-400">Selisih Buku Kas Bersih</span>
+                        <span id="analysis-diff" class="font-black text-purple-600">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-export" class="hidden fixed inset-0 z-50 nexa-popup-overlay flex items-center justify-center p-5">
+            <div class="nexa-card w-full max-w-xs rounded-3xl p-5 relative animate-scale-in text-center">
+                <button onclick="closeModal('modal-export')" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 cursor-pointer">
+                    <i class="fas fa-times-circle text-lg"></i>
+                </button>
+                <div class="w-12 h-12 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full flex items-center justify-center mx-auto mb-3 text-lg">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+                <h3 class="text-sm font-black tracking-tight mb-1">Cetak PDF Buku Kas</h3>
+                <p class="text-[11px] text-muted mb-4 leading-relaxed">Pilih jangka rentang arsip riwayat pembukuan kas korporat profesional yang akan diekspor.</p>
+                
+                <div class="space-y-3 text-left mb-5">
+                    <label class="text-[10px] font-bold uppercase tracking-wider opacity-75">Filter Jangka Waktu</label>
+                    <select id="export-filter" class="w-full p-3 rounded-xl text-xs font-semibold">
+                        <option value="hari">Hari Ini saja</option>
+                        <option value="minggu">7 Hari Terakhir</option>
+                        <option value="bulan">Bulan Berjalan</option>
+                        <option value="tahun">Tahun Berjalan</option>
+                    </select>
+                </div>
+                <button onclick="processExportPDF()" class="btn-interactive w-full bg-amber-600 text-white py-3 rounded-xl font-bold text-xs shadow-md cursor-pointer">
+                    <i class="fas fa-download mr-1"></i> Mulai Cetak Berkas Dokumen PDF
+                </button>
+            </div>
+        </div>
+
+        <div id="modal-logout-confirm" class="hidden fixed inset-0 z-50 nexa-popup-overlay flex items-center justify-center p-5">
+            <div class="nexa-card w-full max-w-xs rounded-3xl p-5 relative animate-scale-in text-center">
+                <div class="w-12 h-12 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full flex items-center justify-center mx-auto mb-3 text-lg">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3 class="text-sm font-black tracking-tight mb-1">Konfirmasi Keluar Sesi</h3>
+                <p class="text-[11px] text-muted mb-5 leading-relaxed">Apakah Anda yakin ingin keluar? Setiap kali masuk kembali, Anda wajib melakukan verifikasi OTP WhatsApp demi keamanan data.</p>
+                
+                <div class="flex gap-2">
+                    <button onclick="closeModal('modal-logout-confirm')" class="flex-1 bg-gray-100 dark:bg-slate-800 text-main font-bold py-2 rounded-xl text-xs btn-interactive cursor-pointer">Batal</button>
+                    <button onclick="handleLogout()" class="flex-1 bg-red-600 text-white font-bold py-2 rounded-xl text-xs btn-interactive cursor-pointer">Ya, Keluar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-report-problem" class="hidden fixed inset-0 z-50 nexa-popup-overlay flex items-center justify-center p-5">
+            <div class="nexa-card w-full max-w-sm rounded-3xl p-5 relative animate-scale-in">
+                <button onclick="closeModal('modal-report-problem')" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 cursor-pointer">
+                    <i class="fas fa-times-circle text-xl"></i>
+                </button>
+                <h3 class="text-base font-black mb-1 flex items-center gap-1.5"><i class="fas fa-headset text-red-500"></i> Bantuan &amp; Masalah</h3>
+                <p class="text-[11px] text-muted mb-4">Gagal verifikasi kode OTP atau terhambat perpanjangan lisensi? Kirim tiket laporan langsung ke admin server.</p>
+                
+                <div class="space-y-3 text-left mb-4">
+                    <input type="hidden" id="report-sender-uid-context">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold uppercase tracking-wider opacity-75">Nomor WhatsApp Anda</label>
+                        <input type="text" id="report-issue-title" placeholder="Contoh: 08123456xxx" class="w-full p-2.5 rounded-xl text-xs font-semibold">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold uppercase tracking-wider opacity-75">Rincian Kendala Masalah</label>
+                        <textarea id="report-issue-desc" rows="3" placeholder="Jelaskan secara ringkas kendala sistem yang Anda temui..." class="w-full p-2.5 rounded-xl text-xs font-medium"></textarea>
+                    </div>
+                </div>
+                
+                <button onclick="submitProblemTicketToAdminServer()" class="btn-interactive w-full bg-red-600 text-white py-2.5 rounded-xl font-bold text-xs shadow-md cursor-pointer">
+                    Kirim Tiket Masalah <i class="fas fa-paper-plane ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="nexa-alert" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-999 w-[85%] max-w-sm bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-2xl p-4 shadow-2xl border border-slate-800 dark:border-slate-200 animate-scale-in flex items-start gap-3">
+            <div class="text-blue-500 dark:text-blue-600 text-base mt-0.5"><i class="fas fa-info-circle"></i></div>
+            <div class="flex-1">
+                <p id="alert-text" class="text-xs font-semibold leading-relaxed">Pesan pemberitahuan sistem...</p>
+            </div>
+            <button onclick="document.getElementById('nexa-alert').classList.add('hidden')" class="text-gray-400 hover:text-red-500 transition-colors text-xs cursor-pointer"><i class="fas fa-times"></i></button>
+        </div>
+
+    </div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, get, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // Konfigurasi Database Firebase (Tetap sinkron dengan Panel Admin)
+    const firebaseConfig = {
+        apiKey: "AIzaSyCoIlb9rczlcNBMEWql1iWW_wyJOPVqeVM",
+        authDomain: "nexa-finance-4f917.firebaseapp.com",
+        databaseURL: "https://nexa-finance-4f917-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "nexa-finance-4f917",
+        storageBucket: "nexa-finance-4f917.firebasestorage.app",
+        messagingSenderId: "626640874096",
+        appId: "1:626640874096:web:f4155cf7845837796722b5"
+    };
+
+    // Inisialisasi Firebase App & Realtime DB
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Global Aplikasi Sesi State
+    let currentUser = null;
+    let nexaChartInstance = null;
+    let currentCategoryMode = 'expense';
+    let localSelectedReceiptBase64 = null;
+    let otpCountdownInterval = null;
+    let activeOtpTargetEndTime = null;
+
+    const defaultCategories = {
+        expense: ["Makan", "Transportasi", "Belanja", "Tagihan"],
+        income: ["Gaji", "Hasil Jualan", "Investasi", "Bonus"]
+    };
+    // ================= FUNGSI ANIMASI INDIKATOR LOADING SERVER =================
+    function toggleNexaLoader(show) {
+        const loader = document.getElementById('nexa-global-loader');
+        if (!loader) return;
+        if (show) {
+            loader.classList.remove('hidden');
+        } else {
+            loader.classList.add('hidden');
+        }
+    }
+
+    // ================= SISTEM UTILITAS FORMAT & KONTROL NAVIGASI DISIPLIN =================
+
+    window.showAlert = function(message) {
+        document.getElementById('alert-text').innerText = message;
+        document.getElementById('nexa-alert').classList.remove('hidden');
+    };
+
+    window.openModal = function(id) {
+        document.getElementById(id).classList.remove('hidden');
+        if (id === 'modal-analysis') {
+            setTimeout(() => loadAnalysisData('hari'), 100);
+        }
+    };
+
+    window.closeModal = function(id) {
+        document.getElementById(id).classList.add('hidden');
+    };
+
+    window.showPage = function(pageId) {
+        const pages = ['page-intro', 'page-auth', 'page-dashboard'];
+        pages.forEach(p => {
+            const el = document.getElementById(p);
+            if (!el) return;
+            if (p === pageId) {
+                el.className = el.className.replace('hidden', '').trim();
+                if (pageId !== 'page-dashboard') {
+                    if (!el.className.includes('w-full flex-1 flex flex-col justify-center')) {
+                        el.classList.add('w-full', 'flex-1', 'flex', 'flex-col', 'justify-center');
+                    }
+                } else {
+                    if (!el.className.includes('w-full flex-1 flex flex-col')) {
+                        el.classList.add('w-full', 'flex-1', 'flex', 'flex-col');
+                    }
+                }
+            } else {
+                if (!el.className.includes('hidden')) {
+                    el.classList.add('hidden');
+                }
+            }
+        });
+        localStorage.setItem('nexa_last_page', pageId);
+
+        const csAuthBtn = document.getElementById('floating-cs-auth');
+        const csDashBtn = document.getElementById('floating-cs-dashboard');
+        
+        if (pageId === 'page-dashboard') {
+            if(csAuthBtn) csAuthBtn.classList.add('hidden');
+            if(csDashBtn) csDashBtn.classList.remove('hidden');
+        } else {
+            if(csAuthBtn) csAuthBtn.classList.remove('hidden');
+            if(csDashBtn) csDashBtn.classList.add('hidden');
+        }
+    };
+
+    window.toggleAuthTab = function(tab) {
+        const loginBtn = document.getElementById('tab-login-btn');
+        const regBtn = document.getElementById('tab-register-btn');
+        const loginForm = document.getElementById('form-login');
+        const regForm = document.getElementById('form-register');
+
+        if (tab === 'login') {
+            loginBtn.className = "flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 bg-white dark:bg-slate-700 shadow-md text-blue-600 dark:text-blue-400 cursor-pointer";
+            regBtn.className = "flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 text-gray-500 hover:text-main cursor-pointer";
+            loginForm.classList.remove('hidden');
+            regForm.classList.add('hidden');
+        } else {
+            regBtn.className = "flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 bg-white dark:bg-slate-700 shadow-md text-blue-600 dark:text-blue-400 cursor-pointer";
+            loginBtn.className = "flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 text-gray-500 hover:text-main cursor-pointer";
+            regForm.className = regForm.className.replace('hidden', '').trim();
+            loginForm.classList.add('hidden');
+            generateNewID();
+        }
+    };
+
+    window.toggleTheme = function() {
+        const html = document.documentElement;
+        const icon = document.getElementById('theme-icon');
+        if (html.classList.contains('dark')) {
+            html.classList.remove('dark');
+            localStorage.setItem('nexa_theme', 'light');
+            icon.className = "fas fa-sun";
+        } else {
+            html.classList.add('dark');
+            localStorage.setItem('nexa_theme', 'dark');
+            icon.className = "fas fa-moon";
+        }
+    };
+
+    window.formatRupiahInput = function(element) {
+        let value = element.value.replace(/[^,\d]/g, '').toString();
+        let split = value.split(',');
+        let sisa = split[0].length % 3;
+        let rupiah = split[0].substr(0, sisa);
+        let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+
+        if (ribuan) {
+            let separator = sisa ? '.' : '';
+            rupiah += separator + ribuan.join('.');
+        }
+        element.value = split[1] !== undefined ? rupiah + ',' + split[1] : rupiah;
+    };
+
+    function cleanRupiahValue(str) {
+        return parseInt(str.replace(/\./g, '')) || 0;
+    }
+
+    function formatRibuan(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    window.generateNewID = function() {
+        const id = Math.floor(100000 + Math.random() * 900000).toString();
+        document.getElementById('display-unique-id').innerText = id;
+    };
+
+    function normalizeWhatsAppNumberFormat(rawInput) {
+        let cleanNumber = rawInput.trim().replace(/[^0-9]/g, ''); 
+        if (cleanNumber.startsWith('08')) {
+            cleanNumber = '62' + cleanNumber.substring(1);
+        }
+        return cleanNumber;
+    }
+
+    // ================= SINKRONISASI UPDATE NOMOR WA BARU DALAM MODAL =================
+
+    window.updateWhatsAppOnVerification = async function() {
+        const newWaInput = document.getElementById('otp-change-wa-input').value.trim();
+        let uniqueId = document.getElementById('hidden-verify-uid').value.trim() || localStorage.getItem('nexa_pending_verify_uid');
+
+        if (!uniqueId) {
+            showAlert("Sesi identitas verifikasi tidak valid!");
+            return;
+        }
+        if (!newWaInput) {
+            showAlert("Masukkan nomor WhatsApp baru Anda!");
+            return;
+        }
+
+        const normalizedNewWa = normalizeWhatsAppNumberFormat(newWaInput);
+        const currentTimestampISO = new Date().toISOString();
+        
+        toggleNexaLoader(true);
+
+        try {
+            const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+            const expiryTime = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+
+            await update(ref(db, `users/${uniqueId}`), {
+                whatsapp: normalizedNewWa,
+                registrationTimestamp: currentTimestampISO,
+                otpCode: generatedOtp,
+                otpExpires: expiryTime
+            });
+
+            await set(ref(db, `verification_requests/${uniqueId}`), {
+                uid: uniqueId,
+                name: (await get(ref(db, `users/${uniqueId}/name`))).val() || "Pengguna",
+                whatsapp: normalizedNewWa,
+                timestamp: currentTimestampISO
+            });
+
+            document.getElementById('otp-current-wa-display').innerText = normalizedNewWa;
+            runOtpCountdownTimerEngine(currentTimestampISO, true);
+            closeModal('modal-change-wa-popup');
+            
+            toggleNexaLoader(false);
+
+            const d = new Date();
+            const teksPesan = `*DOKUMEN OTENTIKASI SISTEM - NEXA FINANCE*%0A------------------------------------------------------------%0A*Jenis Laporan:* Pembaruan Nomor WhatsApp Akun%0A*ID Klien Kunci:* \`${uniqueId}\`%0A*Nomor Baru:* ${normalizedNewWa}%0A*Waktu Eksekusi:* ${d.toLocaleDateString('id-ID')} | ${d.toLocaleTimeString('id-ID')} WIB%0A------------------------------------------------------------%0A*KODE OTP BARU ANDA:*%0A%0A        👉   *${generatedOtp}* 👈%0A%0A------------------------------------------------------------%0A_Salin kode verifikasi di atas secara teliti dan masukkan kembali pada kolom autentikasi aplikasi Nexa Finance._`;
+            
+            window.open(`https://wa.me/${normalizedNewWa}?text=${teksPesan}`, '_blank');
+            showAlert("Sukses memperbarui nomor! Draf pesan WhatsApp baru Anda siap dikirim.");
+        } catch (err) {
+            toggleNexaLoader(false);
+            showAlert("Gagal memperbarui nomor WhatsApp: " + err.message);
+        }
+    };
+
+    // ================= CS TICKET SYSTEM =================
+
+    window.openReportProblemModal = function(forcedContextUid = null) {
+        document.getElementById('report-issue-title').value = '';
+        document.getElementById('report-issue-desc').value = '';
+        
+        let resolvedUid = forcedContextUid;
+        if (!resolvedUid) {
+            resolvedUid = currentUser ? currentUser.uid : (localStorage.getItem('nexa_session_uid') || 'Guest');
+        }
+        
+        document.getElementById('report-sender-uid-context').value = resolvedUid;
+        openModal('modal-report-problem');
+    };
+
+    window.submitProblemTicketToAdminServer = async function() {
+        const title = document.getElementById('report-issue-title').value.trim();
+        const desc = document.getElementById('report-issue-desc').value.trim();
+        const senderUid = document.getElementById('report-sender-uid-context').value;
+
+        if (!title || !desc) {
+            showAlert("Mohon isi nomor WA dan rincian masalah secara lengkap!");
+            return;
+        }
+
+        toggleNexaLoader(true);
+
+        try {
+            const ticketId = 'ticket_' + Date.now();
+            await set(ref(db, `admin_tickets/${ticketId}`), {
+                id: ticketId,
+                uid: senderUid,
+                senderName: currentUser ? currentUser.name : "Pengguna Belum Login / Guest",
+                whatsapp: currentUser ? currentUser.whatsapp : "N/A",
+                title: title,
+                description: desc,
+                status: "Tertunda",
+                timestamp: new Date().toISOString()
+            });
+
+            toggleNexaLoader(false);
+            closeModal('modal-report-problem');
+            showAlert("Sukses! Laporan masalah Anda berhasil terkirim ke Server.");
+        } catch (err) {
+            toggleNexaLoader(false);
+            showAlert("Gagal mengirim laporan tiket bantuan: " + err.message);
+        }
+    };
+
+    window.copyUserIdToClipboard = function() {
+        const idText = document.getElementById('dash-user-id-text').innerText;
+        if (!idText || idText === '------') return;
+
+        navigator.clipboard.writeText(idText).then(() => {
+            const icon = document.getElementById('copy-id-icon');
+            if(icon) {
+                icon.className = "fas fa-check text-green-500 animate-pulse";
+                setTimeout(() => {
+                    icon.className = "fas fa-copy text-gray-400 hover:text-blue-600";
+                }, 2000);
+            }
+        }).catch(err => {
+            console.error("Gagal menyalin text ID: ", err);
+        });
+    };
+
+    // ================= ENGINE COUNTDOWN TIMER REAL-TIME (5 MENIT) =================
+
+    function runOtpCountdownTimerEngine(startTimeISO, forceReset = false) {
+        const countdownTextElement = document.getElementById('otp-live-countdown');
+        const textWrapper = document.getElementById('otp-countdown-text-wrapper');
+        const resendBtn = document.getElementById('btn-resend-otp');
+        
+        if(!countdownTextElement || !resendBtn || !textWrapper) return;
+
+        const baseTime = new Date(startTimeISO);
+        
+        if (forceReset || !activeOtpTargetEndTime) {
+            activeOtpTargetEndTime = baseTime.getTime() + (5 * 60 * 1000);
+        }
+
+        if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+
+        function refreshTimerVisual() {
+            const now = new Date().getTime();
+            const timeRemaining = activeOtpTargetEndTime - now;
+
+            if (timeRemaining <= 0) {
+                clearInterval(otpCountdownInterval);
+                countdownTextElement.innerText = "00:00";
+                textWrapper.classList.add('hidden');
+                resendBtn.classList.remove('hidden');
+                activeOtpTargetEndTime = null;
+            } else {
+                textWrapper.classList.remove('hidden');
+                resendBtn.classList.add('hidden');
+                
+                const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+                
+                countdownTextElement.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        refreshTimerVisual();
+        otpCountdownInterval = setInterval(refreshTimerVisual, 1000);
+    }
+    window.requestResendOtpCode = async function() {
+        const pendingUid = localStorage.getItem('nexa_pending_verify_uid');
+        if (!pendingUid) return;
+
+        toggleNexaLoader(true);
+
+        try {
+            const snapshot = await get(ref(db, `users/${pendingUid}`));
+            if (!snapshot.exists()) {
+                toggleNexaLoader(false);
+                return;
+            }
+
+            const userData = snapshot.val();
+            const currentTimestampISO = new Date().toISOString();
+            const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+            const expiryTime = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+
+            await update(ref(db, `users/${pendingUid}`), {
+                registrationTimestamp: currentTimestampISO,
+                otpCode: generatedOtp,
+                otpExpires: expiryTime
+            });
+
+            await set(ref(db, `verification_requests/${pendingUid}`), {
+                uid: pendingUid,
+                name: userData.name,
+                whatsapp: userData.whatsapp,
+                timestamp: currentTimestampISO
+            });
+
+            runOtpCountdownTimerEngine(currentTimestampISO, true);
+            toggleNexaLoader(false);
+
+            const d = new Date();
+            const teksPesan = `*DOKUMEN OTENTIKASI SISTEM - NEXA FINANCE*%0A------------------------------------------------------------%0A*Jenis Laporan:* Permintaan Ulang Kode Verifikasi%0A*Nama Pengguna:* ${userData.name}%0A*ID Klien Kunci:* \`${pendingUid}\`%0A*Waktu Eksekusi:* ${d.toLocaleDateString('id-ID')} | ${d.toLocaleTimeString('id-ID')} WIB%0A------------------------------------------------------------%0A*KODE OTP VERIFIKASI ANDA:*%0A%0A        👉   *${generatedOtp}* 👈%0A%0A------------------------------------------------------------%0A_Jangan memberikan kode ini kepada pihak manapun. Masukkan angka di atas pada panel verifikasi aplikasi Nexa Finance._`;
+            
+            window.open(`https://wa.me/${userData.whatsapp}?text=${teksPesan}`, '_blank');
+            showAlert("Kode baru berhasil dikirim ke chat WhatsApp nomor Anda!");
+        } catch (err) {
+            toggleNexaLoader(false);
+            showAlert("Gagal meminta kirim ulang kode: " + err.message);
+        }
+    };
+
+    // ================= ALUR OPERASIONAL PENDAFTARAN KLIEN STANDBY =================
+
+    window.handleRegister = async function() {
+        const name = document.getElementById('reg-name').value.trim();
+        const rawWaInput = document.getElementById('reg-wa').value.trim();
+        const uniqueId = document.getElementById('display-unique-id').innerText;
+
+        if (!name || !rawWaInput) {
+            showAlert("Mohon lengkapi seluruh formulir pendaftaran!");
+            return;
+        }
+
+        const fullWhatsappNumber = normalizeWhatsAppNumberFormat(rawWaInput);
+        const currentTimestampISO = new Date().toISOString();
+        const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+        const expiryTime = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+
+        toggleNexaLoader(true);
+
+        try {
+            const snapshot = await get(ref(db, `users/${uniqueId}`));
+            if (snapshot.exists()) {
+                toggleNexaLoader(false);
+                showAlert("ID unik bertubrukan! Silakan acak nomor ID baru.");
+                return;
+            }
+
+            const now = new Date();
+            const trialEnd = new Date();
+            trialEnd.setDate(now.getDate() + 3);
+
+            const userData = {
+                uid: uniqueId,
+                name: name,
+                whatsapp: fullWhatsappNumber,
+                isVerified: false,
+                trialEnd: trialEnd.toISOString(),
+                categories: defaultCategories,
+                registrationTimestamp: currentTimestampISO,
+                otpCode: generatedOtp,   
+                otpExpires: expiryTime 
+            };
+
+            await set(ref(db, `users/${uniqueId}`), userData);
+
+            await set(ref(db, `verification_requests/${uniqueId}`), {
+                uid: uniqueId,
+                name: name,
+                whatsapp: fullWhatsappNumber,
+                timestamp: currentTimestampISO
+            });
+
+            localStorage.setItem('nexa_pending_verify_uid', uniqueId);
+            document.getElementById('hidden-verify-uid').value = uniqueId;
+            document.getElementById('otp-current-wa-display').innerText = fullWhatsappNumber;
+            document.getElementById('otp-change-wa-input').value = rawWaInput;
+            document.getElementById('input-otp-code').value = "";
+            
+            executeGlobalSessionHardLock(true); 
+            toggleNexaLoader(false);
+
+            const d = new Date();
+            const teksPesan = `*DOKUMEN OTENTIKASI SISTEM - NEXA FINANCE*%0A------------------------------------------------------------%0A*Jenis Laporan:* Registrasi Pendaftaran Akun Baru%0A*Nama Klien:* ${name}%0A*ID Klien Kunci:* \`${uniqueId}\`%0A*Masa Trial:* 3 Hari (Berlaku s.d ${trialEnd.toLocaleDateString('id-ID')})%0A*Waktu Sistem:* ${d.toLocaleDateString('id-ID')} | ${d.toLocaleTimeString('id-ID')} WIB%0A------------------------------------------------------------%0A*KODE OTP VERIFIKASI DIGITAL ANDA:*%0A%0A        👉   *${generatedOtp}* 👈%0A%0A------------------------------------------------------------%0A_Pesan ini memuat dokumen resmi verifikasi sistem keuangan internal. Harap gunakan kode tersebut secara bijak._`;
+            
+            window.open(`https://wa.me/${fullWhatsappNumber}?text=${teksPesan}`, '_blank');
+            showAlert("Registrasi sukses! Tautan chat WhatsApp nomor Anda otomatis terbuka.");
+        } catch (err) {
+            toggleNexaLoader(false);
+            showAlert("Sistem Firebase terganggu: " + err.message);
+        }
+    };
+
+    // ================= ALUR OPERASIONAL LOGIN RE-VERIFIKASI OTP OTOMATIS GLOBAL FIX =================
+
+    window.handleLogin = async function() {
+        const inputCredential = document.getElementById('login-credential').value.trim();
+
+        if (!inputCredential) {
+            showAlert("Mohon masukkan Nomor WhatsApp atau ID Unik Anda!");
+            return;
+        }
+
+        let processedCredential = inputCredential;
+        if (/^\d+$/.test(inputCredential) && inputCredential.length >= 9) {
+            processedCredential = normalizeWhatsAppNumberFormat(inputCredential);
+        }
+
+        toggleNexaLoader(true);
+
+        try {
+            const usersSnapshot = await get(ref(db, 'users'));
+            if (!usersSnapshot.exists()) {
+                toggleNexaLoader(false);
+                showAlert("Belum ada data akun terdaftar di server.");
+                return;
+            }
+
+            let foundUser = null;
+            usersSnapshot.forEach((child) => {
+                const u = child.val();
+                if (u.uid === processedCredential || u.whatsapp === processedCredential) {
+                    foundUser = u;
+                }
+            });
+
+            if (!foundUser) {
+                toggleNexaLoader(false);
+                showAlert("Identitas Akun tidak terdaftar di dalam sistem!");
+                return;
+            }
+
+            const currentTimestampISO = new Date().toISOString();
+            const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+            const expiryTime = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+
+            await update(ref(db, `users/${foundUser.uid}`), {
+                isVerified: false,
+                registrationTimestamp: currentTimestampISO,
+                otpCode: generatedOtp,
+                otpExpires: expiryTime
+            });
+
+            await set(ref(db, `verification_requests/${foundUser.uid}`), {
+                uid: foundUser.uid,
+                name: foundUser.name,
+                whatsapp: foundUser.whatsapp,
+                timestamp: currentTimestampISO
+            });
+
+            localStorage.setItem('nexa_pending_verify_uid', foundUser.uid);
+            document.getElementById('hidden-verify-uid').value = foundUser.uid;
+            document.getElementById('otp-current-wa-display').innerText = foundUser.whatsapp;
+            document.getElementById('otp-change-wa-input').value = foundUser.whatsapp;
+            document.getElementById('input-otp-code').value = "";
+            
+            executeGlobalSessionHardLock(true); 
+            toggleNexaLoader(false);
+
+            const d = new Date();
+            const teksPesan = `*DOKUMEN OTENTIKASI SISTEM - NEXA FINANCE*%0A------------------------------------------------------------%0A*Jenis Laporan:* Deteksi Sesi Masuk Kembali (Re-Login)%0A*Nama Pemilik:* ${foundUser.name}%0A*ID Klien Kunci:* \`${foundUser.uid}\`%0A*Status Keamanan:* Validasi Sesi Wajib%0A*Waktu Masuk:* ${d.toLocaleDateString('id-ID')} | ${d.toLocaleTimeString('id-ID')} WIB%0A------------------------------------------------------------%0A*KODE VERIFIKASI KEAMANAN MASUK:*%0A%0A        👉   *${generatedOtp}* 👈%0A%0A------------------------------------------------------------%0A_Demi keamanan aset data pembukuan kas, harap masukkan kode OTP dinamis di atas ke panel interseptor utama._`;
+            
+            window.open(`https://wa.me/${foundUser.whatsapp}?text=${teksPesan}`, '_blank');
+            showAlert("Sesi masuk terdeteksi. WhatsApp otomatis terbuka ke nomor Anda untuk menyetor kode OTP baru.");
+        } catch (err) {
+            toggleNexaLoader(false);
+            showAlert("Login bermasalah: " + err.message);
+        }
+    };
+
+    window.validateOtpCode = async function() {
+        const inputOtp = document.getElementById('input-otp-code').value.trim();
+        let uniqueId = document.getElementById('hidden-verify-uid').value.trim() || localStorage.getItem('nexa_pending_verify_uid');
+
+        if (!uniqueId) {
+            showAlert("Sesi verifikasi kadaluarsa, silakan ajukan login.");
+            return;
+        }
+        if (!inputOtp || inputOtp.length !== 6) {
+            showAlert("Kode verifikasi harus berjumlah 6 digit angka lengkap!");
+            return;
+        }
+
+        toggleNexaLoader(true);
+
+        try {
+            const snapshot = await get(ref(db, `users/${uniqueId}`));
+            if (!snapshot.exists()) {
+                toggleNexaLoader(false);
+                showAlert("Sesi data pendaftaran tidak ditemukan!");
+                return;
+            }
+
+            const userData = snapshot.val();
+            if (!userData.otpCode || !userData.otpExpires) {
+                toggleNexaLoader(false);
+                showAlert("Verifikasi gagal! Kode verifikasi Anda belum diterbitkan sistem.");
+                return;
+            }
+
+            const now = new Date();
+            const expiryDate = new Date(userData.otpExpires);
+
+            if (now > expiryDate) {
+                toggleNexaLoader(false);
+                showAlert("Kode verifikasi telah kadaluarsa (Batas valid 10 menit). Silakan minta kirim ulang.");
+                return;
+            }
+            if (inputOtp !== userData.otpCode) {
+                toggleNexaLoader(false);
+                showAlert("Kode verifikasi salah! Periksa kembali WhatsApp Anda.");
+                return;
+            }
+
+            await update(ref(db, `users/${uniqueId}`), { 
+                isVerified: true,
+                otpCode: null, 
+                otpExpires: null 
+            });
+
+            await remove(ref(db, `verification_requests/${uniqueId}`));
+
+            if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+            activeOtpTargetEndTime = null;
+            localStorage.removeItem('nexa_pending_verify_uid');
+            localStorage.setItem('nexa_session_uid', uniqueId);
+            localStorage.setItem('nexa_last_page', 'page-dashboard');
+
+            document.getElementById('modal-otp-verify').classList.add('hidden');
+            toggleNexaLoader(false);
+            showAlert("Verifikasi Sukses! Selamat datang di Nexa Finance.");
+            initUserSession(uniqueId);
+        } catch (err) {
+            toggleNexaLoader(false);
+            showAlert("Gagal memproses verifikasi: " + err.message);
+        }
+    };
+
+    function initUserSession(uid) {
+        const userRef = ref(db, 'users/' + uid);
+        onValue(userRef, (snapshot) => {
+            if (snapshot.exists()) {
+                currentUser = snapshot.val();
+                document.getElementById('dash-user-name').innerText = currentUser.name;
+                document.getElementById('dash-user-id-text').innerText = currentUser.uid;
+                
+                checkSubscriptionStatus();
+                populateCategoryDropdowns();
+                calculateFinancials();
+                
+                const lastSavedPage = localStorage.getItem('nexa_last_page') || 'page-dashboard';
+                showPage(lastSavedPage);
+            }
+        });
+    }
+
+    window.handleLogout = function() {
+        if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+        activeOtpTargetEndTime = null;
+        localStorage.removeItem('nexa_session_uid');
+        localStorage.removeItem('nexa_pending_verify_uid');
+        localStorage.setItem('nexa_last_page', 'page-intro');
+        currentUser = null;
+        closeModal('modal-logout-confirm');
+        showPage('page-intro');
+    };
+
+    // ================= SINKRONISASI INSTRUKSI BILLING & UPLOAD GALERI =================
+
+    function checkSubscriptionStatus() {
+        const now = new Date();
+        const trialEnd = new Date(currentUser.trialEnd);
+        let subEnd = currentUser.subscriptionEnd ? new Date(currentUser.subscriptionEnd) : null;
+        
+        let targetExpiry = subEnd && subEnd > trialEnd ? subEnd : trialEnd;
+        let timeDiff = targetExpiry - now;
+        let daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+
+        const statusLabel = document.getElementById('sub-status-label');
+        const countdownContainer = document.getElementById('sub-countdown-container');
+        const countdownText = document.getElementById('sub-countdown-text');
+        const closeBtn = document.getElementById('sub-close-btn');
+
+        if (daysLeft <= 0) {
+            statusLabel.innerText = "Paket Kas Kadaluarsa";
+            statusLabel.className = "inline-block bg-red-500 px-3 py-0.5 rounded-full text-[10px] font-bold mt-1 text-white animate-pulse";
+            countdownContainer.classList.add('hidden');
+            closeBtn.classList.add('hidden');
+            openModal('modal-subscribe');
+        } else {
+            closeBtn.classList.remove('hidden');
+            statusLabel.innerText = subEnd && subEnd > now ? "Premium Berlangganan" : "Masa Trial Gratis";
+            statusLabel.className = "inline-block bg-green-500 px-3 py-0.5 rounded-full text-[10px] font-bold mt-1 text-white";
+            
+            if (daysLeft <= 5) {
+                countdownContainer.classList.remove('hidden');
+                countdownText.innerText = `${daysLeft} Hari Lagi`;
+            } else {
+                countdownContainer.classList.add('hidden');
+            }
+        }
+    }
+
+    // Kalkulasi Biaya Fleksibel Berbasis Input Durasi Manual (Hari * 500)
+    window.calculateSubPrice = function(input) {
+        const days = parseInt(input.value) || 0;
+        document.getElementById('sub-calculated-price').innerText = `Rp ${formatRibuan(days * 500)}`;
+    };
+
+    window.switchToUploadReceiptModal = function() {
+        closeModal('modal-subscribe');
+        document.getElementById('receipt-file-input').value = "";
+        document.getElementById('receipt-upload-icon').className = "fas fa-image text-xl text-gray-400 mb-1";
+        document.getElementById('receipt-upload-text').innerText = "Pilih Foto Galeri";
+        document.getElementById('receipt-preview-container').classList.add('hidden');
+        localSelectedReceiptBase64 = null;
+        
+        openModal('modal-upload-receipt');
+    };
+
+    window.handleReceiptFileSelection = function(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            localSelectedReceiptBase64 = e.target.result;
+            document.getElementById('receipt-upload-icon').className = "fas fa-check-circle text-xl text-green-500 mb-1";
+            document.getElementById('receipt-upload-text').innerText = file.name.substring(0, 15) + "...";
+            
+            const previewImg = document.getElementById('receipt-preview-img');
+            previewImg.src = e.target.result;
+            document.getElementById('receipt-preview-container').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    };
+
+    window.submitReceiptToAdmin = async function() {
+        if (!localSelectedReceiptBase64) {
+            showAlert("Mohon pilih berkas foto bukti transfer dari galeri HP Anda terlebih dahulu!");
+            return;
+        }
+
+        const requestedDays = parseInt(document.getElementById('sub-days-input').value) || 0;
+        if (requestedDays <= 0) {
+            showAlert("Mohon masukkan jumlah durasi hari aktif yang valid!");
+            return;
+        }
+        const totalTransferAmount = requestedDays * 500;
+
+        toggleNexaLoader(true);
+
+        try {
+            const timestampKey = Date.now();
+            await set(ref(db, `payment_receipts/${currentUser.uid}_${timestampKey}`), {
+                uid: currentUser.uid,
+                name: currentUser.name,
+                whatsapp: currentUser.whatsapp,
+                daysRequested: requestedDays,
+                amountPaid: totalTransferAmount,
+                receiptImageBase64: localSelectedReceiptBase64,
+                timestamp: new Date().toISOString()
+            });
+
+            toggleNexaLoader(false);
+            closeModal('modal-upload-receipt');
+            showAlert("Sukses! Bukti transfer berhasil dikirim ke Panel Admin.");
+        } catch (err) {
+            toggleNexaLoader(false);
+            showAlert("Gagal mengunggah gambar bukti: " + err.message);
+        }
+    };
+
+    // ================= CORE PEMBUKUAN TRANSAKSI ENGINE =================
+
+    function populateCategoryDropdowns() {
+        const expSelect = document.getElementById('expense-category');
+        const incSelect = document.getElementById('income-category');
+        if(!expSelect || !incSelect) return;
+        expSelect.innerHTML = ''; incSelect.innerHTML = '';
+
+        const cats = currentUser.categories || defaultCategories;
+        if(cats.expense) cats.expense.forEach(c => expSelect.innerHTML += `<option value="${c}">${c}</option>`);
+        if(cats.income) cats.income.forEach(c => incSelect.innerHTML += `<option value="${c}">${c}</option>`);
+    }
+
+    window.manageCategories = function(type) {
+        currentCategoryMode = type;
+        document.getElementById('cat-mgr-title').innerText = `Kelola Pilihan Kategori ${type === 'expense' ? 'Kredit' : 'Debit'}`;
+        renderCategoryItems();
+        openModal('modal-category-mgr');
+    };
+
+    function renderCategoryItems() {
+        const container = document.getElementById('cat-list-container');
+        container.innerHTML = '';
+        const cats = currentUser.categories || defaultCategories;
+        const list = currentCategoryMode === 'expense' ? cats.expense : cats.income;
+
+        if (!list || list.length === 0) {
+            container.innerHTML = `<p class="text-gray-400 italic">Belum ada pilihan kategori.</p>`;
+            return;
+        }
+
+        list.forEach((item, index) => {
+            container.innerHTML += `
+                <div class="flex justify-between items-center bg-gray-50 dark:bg-slate-800 p-2.5 rounded-xl border border-border-color">
+                    <span class="font-semibold">${item}</span>
+                    <button onclick="deleteCategoryItem(${index})" class="text-red-500 hover:text-red-700 cursor-pointer"><i class="fas fa-trash-alt"></i></button>
+                </div>
+            `;
+        });
+    }
+
+    window.addCategoryItem = async function() {
+        const input = document.getElementById('new-cat-name');
+        const value = input.value.trim();
+        if(!value) return;
+
+        let cats = currentUser.categories || defaultCategories;
+        if(currentCategoryMode === 'expense') {
+            if(!cats.expense) cats.expense = [];
+            cats.expense.push(value);
+        } else {
+            if(!cats.income) cats.income = [];
+            cats.income.push(value);
+        }
+
+        toggleNexaLoader(true);
+        await update(ref(db, `users/${currentUser.uid}/categories`), cats);
+        toggleNexaLoader(false);
+        
+        input.value = '';
+        renderCategoryItems();
+        populateCategoryDropdowns();
+    };
+
+    window.deleteCategoryItem = async function(idx) {
+        let cats = currentUser.categories || defaultCategories;
+        if (currentCategoryMode === 'expense') cats.expense.splice(idx, 1);
+        else cats.income.splice(idx, 1);
+
+        toggleNexaLoader(true);
+        await update(ref(db, `users/${currentUser.uid}/categories`), cats);
+        toggleNexaLoader(false);
+        
+        renderCategoryItems();
+        populateCategoryDropdowns();
+    };
+
+    window.saveTransaction = async function(type) {
+        const category = document.getElementById(`${type}-category`).value;
+        const amountInput = document.getElementById(`${type}-amount`);
+        const pureValue = cleanRupiahValue(amountInput.value);
+
+        if (pureValue <= 0) {
+            showAlert("Nominal pengisian dana tidak boleh kosong!");
+            return;
+        }
+
+        toggleNexaLoader(true);
+        const idTx = 'tx_' + Date.now();
+        await set(ref(db, `users/${currentUser.uid}/transactions/${idTx}`), {
+            id: idTx,
+            type: type,
+            category: category,
+            amount: pureValue,
+            timestamp: new Date().toISOString()
+        });
+        toggleNexaLoader(false);
+
+        amountInput.value = '';
+        closeModal(`modal-${type}`);
+        showAlert(`Catatan transaksi ${type === 'expense' ? 'kredit' : 'debit'} berhasil disimpan!`);
+    };
+
+    function calculateFinancials() {
+        const txs = currentUser.transactions;
+        let totalIncome = 0, totalExpense = 0;
+        const list = document.getElementById('recent-transactions-list');
+        if(!list) return;
+        list.innerHTML = '';
+
+        if (!txs) {
+            document.getElementById('dash-total-balance').innerText = "Rp 0";
+            list.innerHTML = `<p class="text-gray-400 italic py-2">Belum ada rekaman riwayat keuangan.</p>`;
+            return;
+        }
+
+        const sorted = Object.values(txs).sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+        sorted.forEach((tx, index) => {
+            if(tx.type === 'income') totalIncome += tx.amount;
+            if(tx.type === 'expense') totalExpense += tx.amount;
+
+            if (index < 10) {
+                const isInc = tx.type === 'income';
+                const d = new Date(tx.timestamp);
+                list.innerHTML += `
+                    <div class="flex justify-between items-center bg-gray-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-border-color/60">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm ${isInc ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}">
+                                <i class="fas ${isInc ? 'fa-arrow-down' : 'fa-arrow-up'}"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-bold text-main">${tx.category}</p>
+                                <p class="text-[9px] opacity-60 text-muted">${isInc ? 'Debit' : 'Kredit'} &bull; ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}</p>
+                            </div>
+                        </div>
+                        <span class="font-black ${isInc ? 'text-green-600' : 'text-red-600'}">
+                            ${isInc ? '+' : '-'} Rp ${formatRibuan(tx.amount)}
+                        </span>
+                    </div>
+                `;
+            }
+        });
+
+        document.getElementById('dash-total-balance').innerText = `Rp ${formatRibuan(totalIncome - totalExpense)}`;
+    }
+
+    function getFilteredTransactions(range) {
+        if(!currentUser.transactions) return [];
+        const now = new Date();
+        return Object.values(currentUser.transactions).filter(tx => {
+            const txDate = new Date(tx.timestamp);
+            if (range === 'hari') return txDate.toDateString() === now.toDateString();
+            if (range === 'minggu') {
+                const limit = new Date(); limit.setDate(now.getDate() - 7);
+                return txDate >= limit;
+            }
+            if (range === 'bulan') return txDate.getMonth() === now.getMonth() && txDate.getFullYear() === now.getFullYear();
+            if (range === 'tahun') return txDate.getFullYear() === now.getFullYear();
+            return true;
+        });
+    }
+
+    window.loadAnalysisData = function(range) {
+        ['hari', 'minggu', 'bulan', 'tahun'].forEach(r => {
+            const btn = document.getElementById(`btn-f-${r}`);
+            if(btn) btn.className = r === range ? 
+                "flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-700 shadow-sm text-purple-600 dark:text-purple-400 font-black cursor-pointer" : 
+                "flex-1 py-1.5 rounded-lg text-gray-400 hover:text-main cursor-pointer";
+        });
+
+        const data = getFilteredTransactions(range);
+        let inc = 0, exp = 0;
+        data.forEach(t => { if(t.type === 'income') inc += t.amount; else exp += t.amount; });
+
+        document.getElementById('analysis-income').innerText = `Rp ${formatRibuan(inc)}`;
+        document.getElementById('analysis-expense').innerText = `Rp ${formatRibuan(exp)}`;
+        document.getElementById('analysis-diff').innerText = `Rp ${formatRibuan(inc - exp)}`;
+
+        if(nexaChartInstance) nexaChartInstance.destroy();
+        const isDark = document.documentElement.classList.contains('dark');
+        
+        nexaChartInstance = new Chart(document.getElementById('nexaLineChart').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ['Debit', 'Kredit'],
+                datasets: [{
+                    data: [inc, exp],
+                    borderColor: '#9333ea',
+                    backgroundColor: 'rgba(147, 51, 234, 0.15)',
+                    borderWidth: 3,
+                    tension: 0.35,
+                    pointBackgroundColor: ['#16a34a', '#dc2626'],
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { ticks: { color: isDark ? '#94a3b8' : '#475569', font: { size: 9 } }, grid: { color: isDark ? '#334155' : '#e2e8f0' } },
+                    x: { ticks: { color: isDark ? '#94a3b8' : '#475569', font: { size: 10, weight: 'bold' } }, grid: { display: false } }
+                }
+            }
+        });
+    };
+
+    // ================= ENGINE EKSPOR PDF FIX (DIJAMIN 100% MENYIMPAN FILE & TANPA CELAH) =================
+
+    window.processExportPDF = function() {
+        const filter = document.getElementById('export-filter').value;
+        const matches = getFilteredTransactions(filter);
+
+        if (matches.length === 0) {
+            showAlert(`Tidak ada rekaman data pembukuan di sepanjang rentang filter ${filter}!`);
+            return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+
+        // Header Dokumen Finansial Korporat Modern
+        doc.setFillColor(15, 23, 42); 
+        doc.rect(0, 0, 210, 40, 'F');
+
+        doc.setFont("Helvetica", "bold");
+        doc.setFontSize(20);
+        doc.setTextColor(255, 255, 255);
+        doc.text("NEXA FINANCE CORPORATE", 14, 18);
+        
+        doc.setFont("Helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(203, 213, 225);
+        doc.text("Sistem Pencatatan Finansial Cerdas & Laporan Buku Kas Korporat Rapi", 14, 25);
+
+        // Garis Pembatas Putih Tipis
+        doc.setDrawColor(51, 65, 85);
+        doc.setLineWidth(0.5);
+        doc.line(14, 30, 196, 30);
+
+        // Meta Informasi Client Dokumen
+        doc.setFontSize(9);
+        doc.setFont("Helvetica", "normal");
+        doc.setTextColor(71, 85, 105);
+        doc.text(`ID Klien / Pengguna  :  ${currentUser.uid}`, 14, 48);
+        doc.text(`Nama Pemilik Akun   :  ${currentUser.name}`, 14, 53);
+        doc.text(`Periode Rekap Kas   :  Rentang Waktu ${filter.toUpperCase()}`, 14, 58);
+        doc.text(`Tanggal Penerbitan  :  ${new Date().toLocaleDateString('id-ID')} - ${new Date().toLocaleTimeString('id-ID')} WIB`, 14, 63);
+
+        let totalIncome = 0;
+        let totalExpense = 0;
+
+        const rows = [];
+        matches.sort((a,b) => new Date(a.timestamp) - new Date(b.timestamp)).forEach((tx, i) => {
+            const d = new Date(tx.timestamp);
+            const isInc = tx.type === 'income';
+            if(isInc) totalIncome += tx.amount;
+            else totalExpense += tx.amount;
+
+            rows.push([
+                i + 1,
+                `${d.getFullYear()}-${(d.getMonth()+1).toString().padStart(2,'0')}-${d.getDate().toString().padStart(2,'0')}`,
+                tx.category,
+                isInc ? 'Debit' : 'Kredit',
+                `${isInc ? '+' : '-'} Rp ${formatRibuan(tx.amount)}`
+            ]);
+        });
+
+        let netBalance = totalIncome - totalExpense;
+
+        // Render Tabel Menggunakan autoTable Plugin Core Resmi v3
+        doc.autoTable({
+            startY: 68,
+            head: [['No', 'Tanggal Transaksi', 'Kategori Pembukuan', 'Jenis Kas', 'Nominal']],
+            body: rows,
+            theme: 'striped',
+            headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9, halign: 'center' },
+            styles: { fontSize: 8.5, cellPadding: 3.5, textColor: [15, 23, 42] },
+            columnStyles: { 
+                0: { halign: 'center', width: 10 },
+                1: { halign: 'center' },
+                3: { halign: 'center' },
+                4: { halign: 'right', fontStyle: 'bold' } 
+            }
+        });
+
+        // PERBAIKAN MUTLAK KODE DOWNLOAD EXPOR: Mengambil properti valid dari previous autoTable instance
+        let finalY = doc.autoTable.previous.finalY; 
+
+        // Proteksi meluapnya batas kertas
+        if (finalY > 255) {
+            doc.addPage();
+            finalY = 15;
+        }
+
+        // --- PENEMPATAN TOTAL AKUNTANSI MENEMPEL KETAT PADA TABEL TANPA CELAH ---
+        doc.setDrawColor(15, 23, 42);
+        doc.setLineWidth(0.4);
+        doc.line(110, finalY, 196, finalY);
+
+        doc.setFont("Helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 23, 42);
+
+        doc.text("Total Debit", 112, finalY + 4);
+        doc.setTextColor(22, 101, 52); 
+        doc.text(`Rp ${formatRibuan(totalIncome)}`, 196, finalY + 4, { align: 'right' });
+
+        doc.setTextColor(15, 23, 42);
+        doc.text("Total Kredit", 112, finalY + 8);
+        doc.setTextColor(153, 27, 27); 
+        doc.text(`Rp ${formatRibuan(totalExpense)}`, 196, finalY + 8, { align: 'right' });
+
+        doc.setDrawColor(203, 213, 225);
+        doc.line(112, finalY + 11, 196, finalY + 11);
+
+        doc.setTextColor(15, 23, 42);
+        doc.setFont("Helvetica", "bold");
+        doc.text("Selisih Bersih (Net)", 112, finalY + 15);
+        
+        if (netBalance >= 0) {
+            doc.setTextColor(21, 128, 61);
+            doc.text(`Rp ${formatRibuan(netBalance)}`, 196, finalY + 15, { align: 'right' });
+        } else {
+            doc.setTextColor(185, 28, 28);
+            doc.text(`- Rp ${formatRibuan(Math.abs(netBalance))}`, 196, finalY + 15, { align: 'right' });
+        }
+
+        // Penutup Underline Garis Ganda Formal Akuntansi
+        doc.setDrawColor(15, 23, 42);
+        doc.setLineWidth(0.3);
+        doc.line(110, finalY + 18, 196, finalY + 18);
+        doc.line(110, finalY + 19, 196, finalY + 19);
+
+        // Footer Dokumen Cetak Statis Bawah Kertas
+        doc.setFontSize(7.5);
+        doc.setFont("Helvetica", "italic");
+        doc.setTextColor(148, 163, 184);
+        doc.text("Dokumen ini sah dibuat secara otomatis oleh sistem ledgers cerdas Nexa Finance Enterprise Client Apps.", 14, 285);
+
+        // Eksekusi Pemicu Download File PDF ke Lokal Disk 100% Berfungsi
+        doc.save(`Nexa_Professional_Report_${filter}_${currentUser.uid}.pdf`);
+        closeModal('modal-export');
+    };
+
+    // ================= SUNTIKAN UTAMA: GLOBAL STATE PERSISTENCE HARD-LOCK ANTI-RESET =================
+
+    async function executeGlobalSessionHardLock(forceResetTimer = false) {
+        let pendingUid = localStorage.getItem('nexa_pending_verify_uid') || document.getElementById('hidden-verify-uid').value.trim();
+
+        if (pendingUid) {
+            try {
+                const snapshot = await get(ref(db, `users/${pendingUid}`));
+                if (snapshot.exists()) {
+                    const cloudData = snapshot.val();
+
+                    if (cloudData.isVerified === false) {
+                        localStorage.setItem('nexa_pending_verify_uid', pendingUid);
+                        localStorage.removeItem('nexa_session_uid'); 
+                        
+                        document.getElementById('hidden-verify-uid').value = pendingUid;
+                        document.getElementById('otp-current-wa-display').innerText = cloudData.whatsapp;
+                        showPage('page-auth');
+
+                        const otpModal = document.getElementById('modal-otp-verify');
+                        if (otpModal) {
+                            otpModal.classList.remove('hidden');
+                        }
+
+                        if (cloudData.registrationTimestamp) {
+                            runOtpCountdownTimerEngine(cloudData.registrationTimestamp, forceResetTimer);
+                        } else {
+                            const fallbackTime = new Date().toISOString();
+                            runOtpCountdownTimerEngine(fallbackTime, forceResetTimer);
+                        }
+                        return true; 
+                    } else {
+                        if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+                        activeOtpTargetEndTime = null;
+                        localStorage.removeItem('nexa_pending_verify_uid');
+                        localStorage.setItem('nexa_session_uid', pendingUid);
+                        localStorage.setItem('nexa_last_page', 'page-dashboard');
+                    }
+                }
+            } catch (e) {
+                console.error("Gagal mengevaluasi interseptor pengunci: ", e);
+            }
+        }
+        return false;
+    }
+
+    // ================= INITIALIZE STARTUP RUNTIME ANTI-RESET =================
+
+    async function startApplication() {
+        const savedTheme = localStorage.getItem('nexa_theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            const icon = document.getElementById('theme-icon');
+            if(icon) icon.className = "fas fa-moon";
+        }
+
+        const isLocked = await executeGlobalSessionHardLock(false);
+        if (isLocked) return; 
+
+        const activeSessionUid = localStorage.getItem('nexa_session_uid');
+        if (activeSessionUid) {
+            initUserSession(activeSessionUid);
+        } else {
+            const lastTrackedPage = localStorage.getItem('nexa_last_page') || 'page-intro';
+            showPage(lastTrackedPage === 'page-dashboard' ? 'page-intro' : lastTrackedPage);
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', startApplication);
+    window.addEventListener('load', () => executeGlobalSessionHardLock(false));
+    
+    
+        // ================= SUNTIKAN FITUR INSIGHT KATEGORI & PIE CHART V6 (TEKS DINAMIS & TERFOKUS) =================
+    
+    // 1. Perpanjang ruang pop-up analisis agar lebih lega
+    const modalAnalysisEl = document.querySelector('#modal-analysis .nexa-card');
+    if (modalAnalysisEl) {
+        modalAnalysisEl.classList.remove('max-h-[85vh]');
+        modalAnalysisEl.classList.add('max-h-[92vh]');
+    }
+
+    // 2. Sisipkan elemen UI baru ke DALAM area scrollable
+    if (modalAnalysisEl && !document.getElementById('insight-container')) {
+        const insightHTML = `
+            <div id="insight-container" class="hidden mt-3 p-4 bg-blue-50/50 dark:bg-slate-900/80 rounded-2xl border border-blue-100 dark:border-slate-800 flex-shrink-0 animate-scale-in transition-colors duration-300 flex flex-col">
+                <p id="insight-text" class="text-[11px] font-medium text-main mb-3 leading-relaxed text-center flex-shrink-0"></p>
+                
+                <div class="h-44 w-full flex justify-center mb-3 flex-shrink-0">
+                    <canvas id="insightPieChart"></canvas>
+                </div>
+                
+                <div id="insight-legend" class="flex flex-wrap justify-center gap-x-3 gap-y-2 overflow-y-auto max-h-24 no-scrollbar pt-3 border-t border-black/5 dark:border-white/10 flex-shrink-0">
+                    </div>
+            </div>
+        `;
+        const analysisList = modalAnalysisEl.querySelector('.overflow-y-auto');
+        analysisList.insertAdjacentHTML('beforeend', insightHTML); 
+    }
+
+    let nexaPieChartInstance = null;
+
+    // 3. Timpa (Override) fungsi window.loadAnalysisData bawaan
+    const originalLoadAnalysisData = window.loadAnalysisData;
+    window.loadAnalysisData = function(range) {
+        originalLoadAnalysisData(range);
+
+        const container = document.getElementById('insight-container');
+        const textElement = document.getElementById('insight-text');
+        const legendElement = document.getElementById('insight-legend');
+
+        if (!container || !textElement || !legendElement) return;
+
+        const rangeTextMap = {
+            'hari': 'hari ini',
+            'minggu': 'minggu ini',
+            'bulan': 'bulan ini',
+            'tahun': 'tahun ini'
+        };
+        const activeRangeText = rangeTextMap[range] || range;
+
+        const data = getFilteredTransactions(range);
+
+        let inc = 0, exp = 0;
+        const categoryExpenses = {};
+        const categoryIncomes = {}; // Lacak pemasukan juga
+
+        data.forEach(t => {
+            if (t.type === 'income') {
+                inc += t.amount;
+                if (!categoryIncomes[t.category]) categoryIncomes[t.category] = 0;
+                categoryIncomes[t.category] += t.amount;
+            } else {
+                exp += t.amount;
+                if (!categoryExpenses[t.category]) categoryExpenses[t.category] = 0;
+                categoryExpenses[t.category] += t.amount;
+            }
+        });
+
+        // TAMPILKAN SELALU selama ada transaksi (masuk maupun keluar)
+        if (inc > 0 || exp > 0) {
+            container.classList.remove('hidden');
+
+            // --- Logika Pencarian Kategori Pengeluaran ---
+            let maxExpCat = '', minExpCat = '';
+            let maxExpVal = -1, minExpVal = Infinity;
+            for (const [cat, val] of Object.entries(categoryExpenses)) {
+                if (val > maxExpVal) { maxExpVal = val; maxExpCat = cat; }
+                if (val < minExpVal) { minExpVal = val; minExpCat = cat; }
+            }
+            if (Object.keys(categoryExpenses).length === 1) {
+                minExpCat = maxExpCat;
+                minExpVal = maxExpVal;
+            }
+
+            // --- Logika Pencarian Kategori Pemasukan Tertinggi ---
+            let maxIncCat = '';
+            let maxIncVal = -1;
+            for (const [cat, val] of Object.entries(categoryIncomes)) {
+                if (val > maxIncVal) { maxIncVal = val; maxIncCat = cat; }
+            }
+
+            // --- Penyesuaian Pesan Teks Berdasarkan Kondisi Keuangan ---
+            let statusKasText = "";
+            if (inc > exp) {
+                // KONDISI 1: DEBIT LEBIH BESAR (Fokus ke sumber pemasukan terbesar & pengeluaran terbesar)
+                statusKasText = `<i class="fas fa-lightbulb text-blue-500 mr-1"></i> Bagus! Debit <b>${activeRangeText}</b> lebih besar dari kredit.`;
+                container.className = "mt-3 p-4 bg-blue-50/50 dark:bg-slate-900/80 rounded-2xl border border-blue-100 dark:border-slate-800 flex-shrink-0 animate-scale-in transition-colors duration-300 flex flex-col";
+                
+                if (maxIncCat && maxExpCat) {
+                    textElement.innerHTML = `${statusKasText}<br>Sumber pemasukan terbesar Anda dari kategori <b>${maxIncCat}</b>, dan pengeluaran paling besar pada kategori <b>${maxExpCat}</b>.`;
+                } else if (maxIncCat) {
+                    textElement.innerHTML = `${statusKasText}<br>Sumber pemasukan terbesar Anda dari kategori <b>${maxIncCat}</b>. Belum ada catatan kredit.`;
+                }
+            } 
+            else if (exp > inc) {
+                // KONDISI 2: KREDIT LEBIH BESAR (Fokus ke persentase perbandingan seperti sebelumnya)
+                statusKasText = `<i class="fas fa-exclamation-triangle text-amber-500 mr-1"></i> Perhatian! Kredit (keluar) <b>${activeRangeText}</b> lebih besar dari debit.`;
+                container.className = "mt-3 p-4 bg-red-50/50 dark:bg-red-950/30 rounded-2xl border border-red-200 dark:border-red-900/50 flex-shrink-0 animate-scale-in transition-colors duration-300 flex flex-col";
+                
+                const maxPct = ((maxExpVal / exp) * 100).toFixed(1);
+                const minPct = ((minExpVal / exp) * 100).toFixed(1);
+                
+                if (maxExpCat === minExpCat) {
+                    textElement.innerHTML = `${statusKasText}<br>Anda mengeluarkan <b>100%</b> penuh pada kategori <b>${maxExpCat}</b>.`;
+                } else {
+                    textElement.innerHTML = `${statusKasText}<br>Anda mengeluarkan <b>${maxPct}% lebih besar</b> untuk kategori <b>${maxExpCat}</b>, dan <b>${minPct}% lebih kecil</b> berdasarkan catatan dari kategori <b>${minExpCat}</b>.`;
+                }
+            } 
+            else {
+                // KONDISI 3: SEIMBANG
+                statusKasText = `<i class="fas fa-balance-scale text-gray-500 mr-1"></i> Kas <b>${activeRangeText}</b> seimbang antara masuk dan keluar.`;
+                container.className = "mt-3 p-4 bg-gray-50/50 dark:bg-slate-800/80 rounded-2xl border border-gray-200 dark:border-slate-700 flex-shrink-0 animate-scale-in transition-colors duration-300 flex flex-col";
+                
+                if (maxIncCat && maxExpCat) {
+                    textElement.innerHTML = `${statusKasText}<br>Pemasukan tertinggi: <b>${maxIncCat}</b>. Pengeluaran tertinggi: <b>${maxExpCat}</b>.`;
+                } else {
+                    textElement.innerHTML = `${statusKasText}`;
+                }
+            }
+
+            // Tentukan data diagram. Jika ada pengeluaran, render pengeluaran. Jika tidak ada pengeluaran sama sekali, render pemasukan agar diagram tidak kosong.
+            const chartSourceData = exp > 0 ? categoryExpenses : categoryIncomes;
+            const labels = Object.keys(chartSourceData);
+            const chartData = Object.values(chartSourceData);
+            
+            const bgColors = labels.map((_, i) => {
+                const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#10b981'];
+                return colors[i % colors.length];
+            });
+
+            // 4. Generate Legend HTML Kustom
+            legendElement.innerHTML = '';
+            labels.forEach((label, i) => {
+                legendElement.innerHTML += `
+                    <div class="flex items-center gap-1.5 text-[10px] text-muted font-medium bg-white/50 dark:bg-slate-900/50 px-2 py-1 rounded-lg border border-black/5 dark:border-white/5 shadow-sm">
+                        <span class="w-2.5 h-2.5 rounded-full shadow-inner" style="background-color: ${bgColors[i]};"></span>
+                        ${label}
+                    </div>
+                `;
+            });
+
+            if (nexaPieChartInstance) nexaPieChartInstance.destroy();
+            
+            const isDark = document.documentElement.classList.contains('dark');
+            nexaPieChartInstance = new Chart(document.getElementById('insightPieChart').getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: chartData,
+                        backgroundColor: bgColors,
+                        borderWidth: isDark ? 2 : 1,
+                        borderColor: isDark ? '#0f172a' : '#ffffff',
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }, // Dimatikan karena menggunakan legend kustom
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) label += ': ';
+                                    label += 'Rp ' + context.parsed.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        } else {
+            // Sembunyikan jika sama sekali tidak ada data (income=0 dan expense=0)
+            container.classList.add('hidden');
+        }
+    };
+
+</script>
+</body>
+</html>
